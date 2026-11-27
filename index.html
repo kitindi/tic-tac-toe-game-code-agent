@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe — Rebels vs Empire</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Star-field background -->
+  <div id="starfield"></div>
+
+  <!-- ─── MENU SCREEN ─── -->
+  <div id="menu-screen" class="screen active">
+    <div class="menu-container">
+      <h1 class="game-title">
+        <span class="title-star">STAR</span>
+        <span class="title-wars">WARS</span>
+      </h1>
+      <h2 class="subtitle">TIC &bull; TAC &bull; TOE</h2>
+
+      <div class="faction-showcase">
+        <div class="faction rebel-side">
+          <div class="faction-icon rebel-icon"></div>
+          <span>REBELS</span>
+        </div>
+        <span class="vs-text">VS</span>
+        <div class="faction empire-side">
+          <div class="faction-icon empire-icon"></div>
+          <span>EMPIRE</span>
+        </div>
+      </div>
+
+      <div class="menu-options">
+        <label class="option-label">CHOOSE YOUR SIDE</label>
+        <div class="side-picker">
+          <button id="pick-rebel" class="side-btn active" data-side="rebel">
+            <div class="faction-icon rebel-icon small"></div>
+            REBELS
+          </button>
+          <button id="pick-empire" class="side-btn" data-side="empire">
+            <div class="faction-icon empire-icon small"></div>
+            EMPIRE
+          </button>
+        </div>
+
+        <label class="option-label">DIFFICULTY</label>
+        <div class="difficulty-picker">
+          <button id="diff-easy" class="diff-btn active" data-diff="easy">EASY</button>
+          <button id="diff-hard" class="diff-btn" data-diff="hard">HARD</button>
+        </div>
+      </div>
+
+      <button id="start-btn" class="start-btn">
+        <span>ENGAGE</span>
+      </button>
+
+      <p class="first-player-note" id="first-note"></p>
+    </div>
+  </div>
+
+  <!-- ─── GAME SCREEN ─── -->
+  <div id="game-screen" class="screen">
+    <header class="game-header">
+      <div class="score-panel rebel-score-panel">
+        <div class="faction-icon rebel-icon tiny"></div>
+        <span class="score-label">REBELS</span>
+        <span class="score-value" id="rebel-score">0</span>
+      </div>
+
+      <div class="turn-indicator" id="turn-indicator">
+        <span id="turn-text">YOUR TURN</span>
+      </div>
+
+      <div class="score-panel empire-score-panel">
+        <div class="faction-icon empire-icon tiny"></div>
+        <span class="score-label">EMPIRE</span>
+        <span class="score-value" id="empire-score">0</span>
+      </div>
+    </header>
+
+    <div class="board-wrapper">
+      <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+      </div>
+      <!-- Win line overlay -->
+      <svg class="win-line-svg" id="win-line-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line id="win-line" x1="0" y1="0" x2="0" y2="0" />
+      </svg>
+    </div>
+
+    <!-- Result overlay -->
+    <div class="result-overlay" id="result-overlay">
+      <div class="result-box">
+        <h2 id="result-title"></h2>
+        <p id="result-subtitle"></p>
+        <div class="result-buttons">
+          <button id="rematch-btn" class="action-btn">REMATCH</button>
+          <button id="menu-btn" class="action-btn secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="game-footer">
+      <button id="back-btn" class="back-btn">&larr; MAIN MENU</button>
+      <div class="draw-counter">DRAWS: <span id="draw-score">0</span></div>
+    </footer>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

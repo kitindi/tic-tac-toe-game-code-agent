@@ -1,0 +1,427 @@
+/* ══════════════════════════════════════════════════════
+   STAR WARS TIC-TAC-TOE — Rebels vs Empire
+   ══════════════════════════════════════════════════════ */
+
+/* ── Reset & Base ── */
+*, *::before, *::after {
+  margin: 0; padding: 0; box-sizing: border-box;
+}
+html, body {
+  height: 100%; width: 100%;
+  overflow: hidden;
+  font-family: 'Exo 2', 'Segoe UI', sans-serif;
+  background: #000;
+  color: #e0e0e0;
+}
+
+/* ── Starfield ── */
+#starfield {
+  position: fixed; inset: 0; z-index: 0;
+  overflow: hidden; pointer-events: none;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle var(--dur) ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  0%   { opacity: var(--o1); }
+  100% { opacity: var(--o2); }
+}
+
+/* ── Screens ── */
+.screen {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1;
+  opacity: 0; pointer-events: none;
+  transition: opacity .5s ease;
+}
+.screen.active {
+  opacity: 1; pointer-events: all;
+}
+
+/* ══════════════════════════════════════════
+   MENU SCREEN
+   ══════════════════════════════════════════ */
+.menu-container {
+  text-align: center;
+  padding: 2rem;
+  max-width: 520px;
+  width: 90%;
+}
+
+/* Title */
+.game-title {
+  font-family: 'Orbitron', monospace;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  letter-spacing: .15em;
+  line-height: 1;
+  margin-bottom: .2em;
+}
+.title-star {
+  color: #FFE81F;
+  text-shadow: 0 0 30px rgba(255,232,31,.5);
+}
+.title-wars {
+  color: #FFE81F;
+  display: block;
+  font-size: 1.3em;
+  text-shadow: 0 0 40px rgba(255,232,31,.6);
+}
+.subtitle {
+  font-family: 'Orbitron', monospace;
+  font-weight: 400;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  letter-spacing: .5em;
+  color: #aaa;
+  margin-bottom: 2rem;
+}
+
+/* Faction showcase */
+.faction-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.faction {
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  font-family: 'Orbitron', monospace; font-size: .85rem; letter-spacing: .15em;
+}
+.rebel-side { color: #FF4444; }
+.empire-side { color: #4488FF; }
+.vs-text {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.3rem; font-weight: 700;
+  color: #FFE81F;
+}
+
+/* ── Faction Icons (pure CSS) ── */
+.faction-icon {
+  width: 64px; height: 64px;
+  position: relative;
+}
+.faction-icon.small { width: 36px; height: 36px; }
+.faction-icon.tiny  { width: 24px; height: 24px; }
+
+/* Rebel icon – Starbird / Phoenix */
+.rebel-icon {
+  background: radial-gradient(circle, #FF4444 30%, transparent 70%);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L62 35 L95 35 L68 55 L78 90 L50 70 L22 90 L32 55 L5 35 L38 35 Z' fill='white'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 L62 35 L95 35 L68 55 L78 90 L50 70 L22 90 L32 55 L5 35 L38 35 Z' fill='white'/%3E%3C/svg%3E");
+  mask-size: contain; -webkit-mask-size: contain;
+  mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+  mask-position: center; -webkit-mask-position: center;
+  filter: drop-shadow(0 0 8px rgba(255,68,68,.6));
+}
+
+/* Empire icon – Hexagonal cog */
+.empire-icon {
+  background: radial-gradient(circle, #4488FF 30%, transparent 70%);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,2 93,25 93,75 50,98 7,75 7,25' fill='white'/%3E%3Ccircle cx='50' cy='50' r='20' fill='black'/%3E%3Ccircle cx='50' cy='50' r='10' fill='white'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,2 93,25 93,75 50,98 7,75 7,25' fill='white'/%3E%3Ccircle cx='50' cy='50' r='20' fill='black'/%3E%3Ccircle cx='50' cy='50' r='10' fill='white'/%3E%3C/svg%3E");
+  mask-size: contain; -webkit-mask-size: contain;
+  mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+  mask-position: center; -webkit-mask-position: center;
+  filter: drop-shadow(0 0 8px rgba(68,136,255,.6));
+}
+
+/* ── Option pickers ── */
+.menu-options {
+  margin-bottom: 1.5rem;
+}
+.option-label {
+  display: block;
+  font-family: 'Orbitron', monospace;
+  font-size: .75rem;
+  letter-spacing: .3em;
+  color: #888;
+  margin: 1.2rem 0 .6rem;
+}
+
+.side-picker, .difficulty-picker {
+  display: flex; justify-content: center; gap: .75rem;
+}
+
+.side-btn, .diff-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: .75rem;
+  letter-spacing: .15em;
+  padding: .6rem 1.4rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: rgba(255,255,255,.04);
+  color: #aaa;
+  cursor: pointer;
+  transition: all .25s ease;
+  display: flex; align-items: center; gap: .5rem;
+}
+.side-btn:hover, .diff-btn:hover {
+  border-color: #666;
+  color: #ddd;
+}
+.side-btn.active[data-side="rebel"] {
+  border-color: #FF4444; color: #FF4444;
+  background: rgba(255,68,68,.1);
+  box-shadow: 0 0 15px rgba(255,68,68,.2);
+}
+.side-btn.active[data-side="empire"] {
+  border-color: #4488FF; color: #4488FF;
+  background: rgba(68,136,255,.1);
+  box-shadow: 0 0 15px rgba(68,136,255,.2);
+}
+.diff-btn.active {
+  border-color: #FFE81F; color: #FFE81F;
+  background: rgba(255,232,31,.08);
+  box-shadow: 0 0 12px rgba(255,232,31,.15);
+}
+
+/* Start button */
+.start-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.1rem; font-weight: 700;
+  letter-spacing: .3em;
+  padding: 1rem 3rem;
+  border: 2px solid #FFE81F;
+  border-radius: 8px;
+  background: transparent;
+  color: #FFE81F;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all .3s ease;
+}
+.start-btn:hover {
+  background: rgba(255,232,31,.12);
+  box-shadow: 0 0 30px rgba(255,232,31,.3), inset 0 0 30px rgba(255,232,31,.05);
+  transform: scale(1.03);
+}
+.start-btn:active { transform: scale(.97); }
+
+.first-player-note {
+  font-size: .8rem; color: #666;
+  margin-top: 1rem;
+  font-style: italic;
+  min-height: 1.2em;
+}
+
+/* ══════════════════════════════════════════
+   GAME SCREEN
+   ══════════════════════════════════════════ */
+.game-screen { flex-direction: column; }
+
+/* Header / scores */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(500px, 92vw);
+  margin-bottom: 1rem;
+}
+.score-panel {
+  display: flex; align-items: center; gap: .4rem;
+  font-family: 'Orbitron', monospace; font-size: .7rem;
+  letter-spacing: .1em;
+}
+.rebel-score-panel { color: #FF4444; }
+.empire-score-panel { color: #4488FF; }
+.score-value {
+  font-size: 1.3rem; font-weight: 700;
+  min-width: 1.5ch; text-align: center;
+}
+.turn-indicator {
+  font-family: 'Orbitron', monospace;
+  font-size: .8rem; letter-spacing: .2em;
+  color: #FFE81F;
+  text-shadow: 0 0 10px rgba(255,232,31,.4);
+  animation: pulse-glow 1.8s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: .7; }
+  50%      { opacity: 1; }
+}
+
+/* Board */
+.board-wrapper {
+  position: relative;
+  width: min(400px, 85vw);
+  aspect-ratio: 1;
+}
+.board {
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 6px;
+  width: 100%; height: 100%;
+  position: relative; z-index: 1;
+}
+.cell {
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .2s ease;
+  position: relative;
+  font-size: clamp(2rem, 10vw, 4rem);
+}
+.cell:hover:not(.taken) {
+  background: rgba(255,255,255,.07);
+  border-color: rgba(255,255,255,.25);
+  transform: scale(1.03);
+}
+.cell.taken { cursor: default; }
+
+/* Cell content — SVG-based markers */
+.cell .marker {
+  width: 60%; height: 60%;
+  opacity: 0;
+  transform: scale(0) rotate(-180deg);
+  transition: all .35s cubic-bezier(.34,1.56,.64,1);
+}
+.cell.taken .marker {
+  opacity: 1;
+  transform: scale(1) rotate(0);
+}
+
+/* Win highlight */
+.cell.win-cell {
+  animation: win-flash .6s ease-in-out 3;
+}
+@keyframes win-flash {
+  0%, 100% { background: rgba(255,255,255,.03); }
+  50%      { background: rgba(255,232,31,.15); }
+}
+
+/* Win line SVG overlay */
+.win-line-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 2; pointer-events: none;
+}
+#win-line {
+  stroke: #FFE81F;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 150;
+  stroke-dashoffset: 150;
+  filter: drop-shadow(0 0 6px rgba(255,232,31,.8));
+}
+#win-line.draw {
+  transition: stroke-dashoffset .6s ease;
+  stroke-dashoffset: 0;
+}
+
+/* Result overlay */
+.result-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+  opacity: 0; pointer-events: none;
+  transition: opacity .4s ease;
+}
+.result-overlay.show {
+  opacity: 1; pointer-events: all;
+}
+.result-box {
+  text-align: center;
+  padding: 2.5rem 3rem;
+  border: 1px solid rgba(255,232,31,.3);
+  border-radius: 12px;
+  background: rgba(10,10,20,.9);
+}
+#result-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: .15em;
+  margin-bottom: .5rem;
+}
+#result-subtitle {
+  font-size: .9rem; color: #999;
+  margin-bottom: 1.5rem;
+}
+.result-buttons {
+  display: flex; gap: 1rem; justify-content: center;
+  flex-wrap: wrap;
+}
+.action-btn {
+  font-family: 'Orbitron', monospace;
+  font-size: .75rem; font-weight: 700;
+  letter-spacing: .2em;
+  padding: .7rem 2rem;
+  border: 1px solid #FFE81F;
+  border-radius: 6px;
+  background: transparent;
+  color: #FFE81F;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.action-btn:hover {
+  background: rgba(255,232,31,.12);
+  box-shadow: 0 0 20px rgba(255,232,31,.2);
+}
+.action-btn.secondary {
+  border-color: #666; color: #999;
+}
+.action-btn.secondary:hover {
+  border-color: #aaa; color: #ddd;
+  background: rgba(255,255,255,.05);
+  box-shadow: none;
+}
+
+/* Footer */
+.game-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(500px, 92vw);
+  margin-top: 1rem;
+}
+.back-btn {
+  font-family: 'Exo 2', sans-serif;
+  font-size: .8rem;
+  color: #666; background: none; border: none;
+  cursor: pointer; letter-spacing: .1em;
+  transition: color .2s;
+}
+.back-btn:hover { color: #FFE81F; }
+.draw-counter {
+  font-family: 'Orbitron', monospace;
+  font-size: .7rem; color: #555;
+  letter-spacing: .15em;
+}
+
+/* ── Rebel marker (Red Star / Starbird) ── */
+.marker-rebel {
+  fill: none;
+  stroke: #FF4444;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(255,68,68,.6));
+}
+
+/* ── Empire marker (Blue Hexagon) ── */
+.marker-empire {
+  fill: none;
+  stroke: #4488FF;
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(68,136,255,.6));
+}
+
+/* ── Responsive ── */
+@media (max-height: 650px) {
+  .game-header { margin-bottom: .5rem; }
+  .game-footer { margin-top: .5rem; }
+}
+@media (max-width: 400px) {
+  .menu-container { padding: 1rem; }
+  .faction-showcase { gap: .8rem; }
+  .result-box { padding: 1.5rem 1.5rem; }
+}
